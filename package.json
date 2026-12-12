@@ -1,0 +1,17 @@
+{
+  "name": "design-studio-pern",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PERN stack (PostgreSQL, Express, React, Node) version of the design studio website template",
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c blue,magenta \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "db:create": "npm run db:create --prefix server",
+    "db:seed": "npm run db:seed --prefix server",
+    "setup": "npm install && npm install --prefix server && npm install --prefix client && npm run db:create --prefix server && npm run db:seed --prefix server"
+  },
+  "dependencies": {
+    "concurrently": "^10.0.6"
+  }
+}

@@ -1,0 +1,957 @@
+/*
+  Tailwind v4 for the rebuilt service pages.
+
+  Only the theme and utilities layers are imported — no preflight. The rest of
+  the site still runs on the template's inline CSS in index.html, and a global
+  reset would quietly move headings, buttons and forms on pages we are not
+  touching. A small scoped reset (.vx) gives the new pages the box model they
+  expect without leaking anywhere else.
+*/
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --font-display: "Gabarito", "Gabarito Fallback", "Arial Black", Arial, sans-serif;
+  --font-body: "Onest", "Onest Fallback", Arial, sans-serif;
+
+  --color-deep: #000d1d;
+  --color-deep-2: #061426;
+  --color-panel: #132033;
+  --color-panel-2: #1a2b42;
+  --color-accent: #0c72f5;
+  --color-accent-deep: #0a66de;
+  --color-mist: #f1f2f4;
+  --color-fog: #f7f8fa;
+  --color-line: #e3e6ea;
+  --color-muted: #6b7280;
+
+  --radius-card: 28px;
+  --radius-panel: 20px;
+
+  /* Semantic tokens the shared UI components expect (badge/lanyard world).
+     The site has always been dark-first, so these map onto the same navy
+     family the template already uses rather than a generic shadcn palette. */
+  --color-background: #000d1d;
+  --color-foreground: #ffffff;
+  --color-card: #0a1728;
+  --color-card-foreground: #ffffff;
+  --color-muted-foreground: #9fb0c6;
+  --color-border: rgba(255, 255, 255, 0.16);
+  --color-ring: #0c72f5;
+  --color-chart-1: #0c72f5;
+  --color-chart-2: #24c8a6;
+  --color-chart-3: #8b7cf6;
+  --color-chart-4: #eaa33f;
+  --color-chart-5: #e7618c;
+  --color-chart-6: #3ddc84;
+}
+
+@layer base {
+  .vx,
+  .vx *,
+  .vx *::before,
+  .vx *::after {
+    border-width: 0;
+    border-style: solid;
+  }
+
+  .vx {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* The template styles links globally without a reset, so every anchor in the
+     new pages would inherit an underline. Remove it once here and let each
+     component decide what to underline. */
+  .vx a {
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  /* Film grain over photography — the template's photos are clean, the grain
+     stops the full-bleed panels from reading as flat stock imagery. */
+  .vx-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .vx-reveal {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    transition:
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--vx-delay, 0ms);
+  }
+
+  .vx-reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* A hairline that draws itself when its Reveal wrapper enters the viewport —
+     used for the process rail so the stages feel connected rather than listed. */
+  .vx-line-draw {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vx-reveal.is-in .vx-line-draw {
+    transform: scaleX(1);
+  }
+
+  .vx-marquee {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .vx-marquee__track {
+    animation: vx-marquee 46s linear infinite;
+  }
+
+  .vx-marquee:hover .vx-marquee__track,
+  .vx-marquee:focus-within .vx-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .vx-marquee__track[data-reverse="true"] {
+    animation-direction: reverse;
+  }
+
+  .vx-card-spot {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(12, 114, 245, 0.22),
+      transparent 64%
+    );
+    transition: opacity 0.45s ease;
+  }
+
+  .vx-card-spot--light {
+    background: radial-gradient(
+      380px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.18),
+      transparent 64%
+    );
+  }
+
+  @media (hover: hover) {
+    .vx-spot-host:hover .vx-card-spot,
+    .vx-spot-host:focus-within .vx-card-spot {
+      opacity: 1;
+    }
+  }
+
+  /* Word-by-word blur reveal, used once on the services hero. It waits for the
+     site loader to clear before it starts, so the first thing a visitor sees is
+     the headline arriving rather than a finished page behind a curtain. */
+  .vx-text-reveal .vx-word {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(12px);
+    transform: translate3d(0, 0.32em, 0);
+    transition:
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * 55ms + 100ms);
+    will-change: opacity, filter, transform;
+  }
+
+  .vx-text-reveal.is-ready .vx-word {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+
+  .vx-dot {
+    display: inline-block;
+    width: 0.17em;
+    height: 0.17em;
+    margin-left: 0.06em;
+    border-radius: 999px;
+    background: var(--color-accent);
+    vertical-align: baseline;
+  }
+
+  .vx-services-title {
+    --len: 10.3;
+    position: relative;
+    display: block;
+    white-space: nowrap;
+    color: var(--color-2);
+    letter-spacing: -0.03em;
+  }
+
+  @media (min-width: 640px) {
+    .vx-services-title {
+      --len: 9.4;
+      letter-spacing: -0.005em;
+    }
+  }
+
+  /* The discipline hero now sets the page name inside a half-width copy
+     column, so the display scale is tied to that column instead of the
+     viewport. Long names break onto two balanced lines. */
+  .vx-hero-copy {
+    container-type: inline-size;
+  }
+
+  .vx-detail-title {
+    position: relative;
+    display: block;
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: min(30cqw, calc(100cqw / (var(--line, 8) * 0.47)));
+    font-weight: 800;
+    line-height: 0.82;
+    letter-spacing: -0.055em;
+  }
+
+  .vx-detail-title > span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .vx-hint-fine {
+    display: inline;
+  }
+
+  .vx-hint-coarse {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .vx-hint-fine {
+      display: none;
+    }
+
+    .vx-hint-coarse {
+      display: inline;
+    }
+  }
+
+  .vx-services-period {
+    position: relative;
+    display: inline-block;
+    width: 0.19em;
+    height: 0.19em;
+    margin-left: 0.06em;
+    vertical-align: baseline;
+  }
+
+  .vx-services-orbit {
+    position: absolute;
+    left: -0.16em;
+    bottom: -0.12em;
+    width: 0.56em;
+    height: 0.56em;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    transform: rotate(-24deg) scaleY(0.6);
+    transform-origin: 50% 100%;
+  }
+
+  .vx-services-orbit::after {
+    content: "";
+    position: absolute;
+    top: -0.02em;
+    right: 0.06em;
+    width: 0.045em;
+    height: 0.045em;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0.08em rgba(12, 114, 245, 0.9);
+  }
+
+  .vx-services-aperture {
+    position: absolute;
+    left: 0.02em;
+    bottom: 0.07em;
+    width: 0.36em;
+    height: 0.36em;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .vx-services-aperture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: vx-spin 38s linear infinite;
+  }
+
+  .vx-services-tint {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    opacity: 0.2;
+  }
+
+  .vx-orbit {
+    animation: vx-spin 80s linear infinite;
+  }
+
+  /* The sector radar's sweep line — the only moving part of the hero map
+     besides the outer dashed ring. It turns about the centre; it never
+     travels across the map. */
+  .vx-radar-sweep {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    animation: vx-spin 11s linear infinite;
+  }
+
+  /* Orbit geometry: the active arc and spoke rotate between the six nodes. */
+  .vx-arc,
+  .vx-spoke {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vx-node-pulse {
+    animation: vx-node-pulse 2.6s ease-out infinite;
+  }
+
+  .vx-core-sheen {
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(12, 114, 245, 0.55) 42deg, transparent 96deg, transparent 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+    animation: vx-spin 16s linear infinite;
+    opacity: 0.9;
+  }
+
+  .vx-roll {
+    animation: vx-roll 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .vx-kenburns {
+    animation: vx-kenburns 20s ease-in-out infinite alternate;
+  }
+
+  .vx-sweep {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.12) 50%, transparent 60%);
+    animation: vx-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  .vx-progress {
+    animation: vx-progress 5.2s linear forwards;
+  }
+
+  .vx-progress[data-paused="true"] {
+    animation-play-state: paused;
+  }
+
+  .vx-spot {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(12, 114, 245, 0.16), transparent 62%);
+    transition: opacity 0.4s ease;
+  }
+
+  .vx-step:hover .vx-spot {
+    opacity: 1;
+  }
+
+  .vx-step {
+    transition: background-color 0.4s ease;
+  }
+
+  .vx-step:hover {
+    background-color: rgba(255, 255, 255, 0.025);
+  }
+
+  .vx-rail {
+    position: relative;
+  }
+
+  .vx-rail::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-accent), rgba(255, 255, 255, 0.18));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vx-rail.is-in::before {
+    transform: scaleX(1);
+  }
+
+  @media (max-width: 1023px) {
+    .vx-rail::before {
+      display: none;
+    }
+  }
+
+  .vx-aurora {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .vx-aurora::before,
+  .vx-aurora::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+  }
+
+  .vx-aurora::before {
+    width: 62%;
+    aspect-ratio: 1;
+    right: -8%;
+    top: -48%;
+    background: radial-gradient(circle, rgba(12, 114, 245, 0.55), transparent 65%);
+    animation: vx-float 16s ease-in-out infinite alternate;
+  }
+
+  .vx-aurora::after {
+    width: 46%;
+    aspect-ratio: 1;
+    left: -10%;
+    bottom: -60%;
+    background: radial-gradient(circle, rgba(12, 114, 245, 0.3), transparent 65%);
+    animation: vx-float 21s ease-in-out -8s infinite alternate-reverse;
+  }
+
+  /* Hero discipline lens: pointer-follow cursor, art parallax and a six-stop
+     progress rail. The native cursor is hidden only over the art panel and
+     only for fine pointers, so touch and keyboard users keep their bearings. */
+  .vx-lens,
+  .vx-preview {
+    cursor: default;
+  }
+
+  @media (pointer: fine) {
+    .vx-lens.is-live,
+    .vx-preview.is-live {
+      cursor: none;
+    }
+  }
+
+  .vx-lens__art {
+    will-change: transform;
+    transform: perspective(1100px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale(1.07);
+  }
+
+  .vx-lens__dot,
+  .vx-lens__ring,
+  .vx-preview__dot,
+  .vx-preview__ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .vx-lens.is-live .vx-lens__dot,
+  .vx-lens.is-live .vx-lens__ring,
+  .vx-preview.is-live .vx-preview__dot,
+  .vx-preview.is-live .vx-preview__ring {
+    opacity: 1;
+  }
+
+  .vx-lens__dot,
+  .vx-preview__dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 0 14px rgba(12, 114, 245, 0.9);
+  }
+
+  .vx-lens__ring,
+  .vx-preview__ring {
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+  }
+
+  .vx-preview__card {
+    will-change: transform;
+    transform: translate3d(0, 0, 0) scale(0.94);
+  }
+
+  .vx-preview__img {
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vx-art-in {
+    animation: vx-art-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .vx-art-drift {
+    animation: vx-art-drift 9s ease-in-out infinite alternate;
+  }
+
+  .vx-art-float {
+    animation: vx-art-float 7s ease-in-out infinite alternate;
+  }
+
+  .vx-art-delay-2 {
+    animation-delay: -2.4s;
+  }
+
+  .vx-art-delay-3 {
+    animation-delay: -4.1s;
+  }
+
+  .vx-art-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: vx-spin 38s linear infinite;
+  }
+
+  .vx-art-spin-rev {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: vx-spin 52s linear infinite reverse;
+  }
+
+  .vx-art-dash {
+    animation: vx-art-dash 9s linear infinite;
+  }
+
+  .vx-art-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: vx-art-pulse 3.8s ease-in-out infinite;
+  }
+
+  .vx-art-blink {
+    animation: vx-art-blink 2.6s ease-in-out infinite;
+  }
+
+  .vx-art-draw {
+    stroke-dasharray: 1100;
+    stroke-dashoffset: 1100;
+    animation: vx-art-draw 2.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+  }
+
+  /* ── sector workflow canvas ────────────────────────────────────────────
+     The industries page draws its six sectors as a node graph. These are the
+     canvas substrate, the bezier connections and the log rail; everything
+     else is measured geometry written inline by IndustriesSectors. */
+
+  .vx-canvas-grid {
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+      radial-gradient(70% 60% at 50% 0%, rgba(12, 114, 245, 0.1), transparent 70%);
+    background-size: 24px 24px, 100% 100%;
+  }
+
+  /* Every connection is the same muted blue. There is no focused edge: nothing
+     shifts from card to card, so the whole row stays visually equal. */
+  .vx-edge {
+    fill: none;
+    stroke: rgba(12, 114, 245, 0.42);
+    stroke-width: 1.5;
+  }
+
+  /* A slow drift travelling along each connection, so the diagram breathes
+     without ever moving the focus anywhere. */
+  .vx-edge-drift {
+    fill: none;
+    stroke: rgba(150, 190, 255, 0.4);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1 15;
+    /* The dash period is 16px (1 + 15), so the offset must travel an exact
+       multiple of 16 per loop — otherwise the pattern snaps sideways by a few
+       pixels every time the animation restarts. */
+    animation: vx-edge-drift 3.6s linear infinite;
+  }
+
+  /* No translate on hover: the connection port sits on the node's top edge,
+     so any slide would pull the dot away from its bezier. */
+  .vx-node {
+    transition:
+      border-color 0.45s ease,
+      background-color 0.45s ease,
+      box-shadow 0.55s ease;
+  }
+
+  .vx-log-line {
+    animation: vx-roll 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Terminal details: a thin dark scrollbar and a blinking output caret. */
+  .vx-log {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    overscroll-behavior: contain;
+  }
+
+  .vx-log::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .vx-log::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .vx-log::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+  }
+
+  .vx-caret {
+    animation: vx-caret 1.1s linear infinite;
+  }
+
+  /* Mobile flow: a vertical rail with a stub reaching into every card. */
+  .vx-spine {
+    position: relative;
+    padding-left: 30px;
+  }
+
+  .vx-spine::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    bottom: 14px;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(12, 114, 245, 0.7), rgba(255, 255, 255, 0.14));
+  }
+
+  .vx-spine-source,
+  .vx-spine li {
+    position: relative;
+  }
+
+  .vx-spine-source::before,
+  .vx-spine li::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 50%;
+    width: 15px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .vx-spine li::after {
+    content: "";
+    position: absolute;
+    left: -18px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.32);
+  }
+
+  /* 24-hour ruler used by the coverage clocks. */
+  .vx-ticks {
+    background-image: linear-gradient(to right, rgba(0, 13, 29, 0.18) 0 1px, transparent 1px);
+    background-size: calc(100% / 24) 100%;
+    background-repeat: repeat-x;
+  }
+}
+
+@keyframes vx-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes vx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vx-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes vx-node-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes vx-roll {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vx-kenburns {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+@keyframes vx-sweep {
+  from {
+    transform: translate3d(-70%, 0, 0);
+  }
+  to {
+    transform: translate3d(70%, 0, 0);
+  }
+}
+
+@keyframes vx-float {
+  to {
+    transform: translate3d(-5%, 8%, 0) scale(1.15);
+  }
+}
+
+@keyframes vx-art-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes vx-art-drift {
+  to {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@keyframes vx-art-float {
+  from {
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    transform: translate3d(0, -9px, 0);
+  }
+}
+
+@keyframes vx-art-dash {
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+@keyframes vx-art-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes vx-art-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes vx-art-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes vx-edge-drift {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+@keyframes vx-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.12;
+  }
+}
+
+/* Orbit Rotation — the sector map's concentric dotted rings and the
+   labelled chips that ride them.
+
+   Each chip lives on its own arc element that fills the map square, and ONE
+   animation on that arc performs the whole trip: it rotates the chip out to
+   its angle, carries it along the ring's radius and counter-rotates it by the
+   same amount, so the chain's linear part is always the identity and "01
+   Retail" reads upright on every single frame. The catalog build split this
+   across two animations — the ring spun and each chip spun back — which only
+   stays upright while both timelines agree; browsers rebuild composited layers
+   during scroll, and a chip whose layer came back a frame out of phase stayed
+   tilted for good. One animation on one element cannot drift against itself.
+
+   The base transform repeats the first keyframe, so with
+   `prefers-reduced-motion` every chip parks at its own angle instead of
+   collapsing onto the centre mark. The dotted rings are decoration: they turn
+   on their own clock and nothing structural rides them. */
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vx-orbit-ring {
+  animation: orbit-spin var(--vx-orbit-dur, 48s) linear infinite;
+}
+
+@keyframes vx-orbit-arc-spin {
+  from {
+    transform: rotate(var(--vx-a, 0deg)) translateY(var(--vx-r, 0%))
+      rotate(calc(-1 * var(--vx-a, 0deg)));
+  }
+  to {
+    transform: rotate(calc(var(--vx-a, 0deg) + 360deg))
+      translateY(var(--vx-r, 0%))
+      rotate(calc(-1 * (var(--vx-a, 0deg) + 360deg)));
+  }
+}
+
+.vx-orbit-arc {
+  transform: rotate(var(--vx-a, 0deg)) translateY(var(--vx-r, 0%))
+    rotate(calc(-1 * var(--vx-a, 0deg)));
+  animation: vx-orbit-arc-spin var(--vx-orbit-dur, 48s) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .vx-line-draw {
+    transform: none;
+    transition: none;
+  }
+
+  .vx-marquee__track,
+  .vx-orbit,
+  .vx-orbit-ring,
+  .vx-orbit-arc,
+  .vx-orbit-chip,
+  .vx-radar-sweep,
+  .vx-progress,
+  .vx-node-pulse,
+  .vx-core-sheen,
+  .vx-roll,
+  .vx-kenburns,
+  .vx-aurora::before,
+  .vx-aurora::after,
+  .vx-art-in,
+  .vx-art-drift,
+  .vx-art-float,
+  .vx-art-spin,
+  .vx-art-spin-rev,
+  .vx-art-dash,
+  .vx-art-pulse,
+  .vx-art-blink,
+  .vx-art-draw,
+  .vx-edge-drift,
+  .vx-log-line,
+  .vx-caret {
+    animation: none;
+  }
+
+  .vx-art-draw {
+    stroke-dashoffset: 0;
+  }
+
+  .vx-lens__dot,
+  .vx-lens__ring,
+  .vx-preview__dot,
+  .vx-preview__ring {
+    display: none;
+  }
+
+  .vx-text-reveal .vx-word {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+
+  .vx-arc,
+  .vx-spoke {
+    transition: none;
+  }
+
+  .vx-sweep {
+    display: none;
+  }
+
+  .vx-services-aperture img {
+    animation: none;
+  }
+
+  .vx-faq-panel {
+    transition: none;
+  }
+}
