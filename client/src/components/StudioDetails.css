@@ -1,0 +1,104 @@
+.ab-profile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 58ch) auto;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px clamp(32px, 5vw, 96px);
+  padding: clamp(24px, 3vw, 46px) var(--space-1) clamp(32px, 4vw, 64px);
+  margin: 0;
+  background: var(--color-1);
+  border-block: 1px solid #ffffff26;
+  color: #c0ccdd;
+  font-size: clamp(16px, 1.17vw, 20px);
+  line-height: 1.6;
+}
+.ab-profile .ab-label { color: #94b6e2; font-size: 11px; }
+.ab-profile h2 { margin: 8px 0 0; color: white; font-size: clamp(24px, 2vw, 34px); line-height: 1.15; letter-spacing: -.035em; }
+.ab-profile a { color: white; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: #549ef9; }
+.ab-profile a:hover { color: #87bfff; }
+@media (max-width: 840px) {
+  .ab-profile { grid-template-columns: 1fr; gap: 18px; }
+}
+#contact [aria-invalid="true"], #footer [aria-invalid="true"] { outline: 2px solid #fb916f; outline-offset: 3px; }
+#contact .contact__status a, #footer .footer__note a { text-decoration: underline; }
+.channels, .channels__icons, .channels__whatsapp, .footer__legal, .footer__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+.channels__whatsapp { gap: 6px; }
+.channels__whatsapp svg { color: #46d999; }
+.channels__icons { gap: 8px; margin-top: 24px; }
+.channels__icons span { width: 100%; }
+.channels__icons a, .footer__legal button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff21;
+  color: white;
+  transition: background .2s;
+}
+#footer .channels__icons a:hover, .footer__legal button:hover { background: #0965d6; color: white; }
+#footer :is(a,button):focus-visible, .channels a:focus-visible, .ab-profile a:focus-visible { outline: 3px solid #87bfff; outline-offset: 4px; }
+#footer {
+  background: linear-gradient(155deg, #06172d, var(--color-1) 66%);
+  border-top: 1px solid #ffffff20;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #bfcee2;
+}
+#footer .brand-logo { width: 170px; height: auto; }
+@media (max-width: 380px) { #navigation .nav__brand { padding-inline: 6px; } }
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.25fr .65fr 1fr 1.22fr;
+  gap: 40px clamp(24px, 3vw, 72px);
+}
+.footer__grid > * { min-width: 0; }
+.footer__identity > a { display: inline-block; }
+.footer__identity p { max-width: 35ch; margin: 16px 0 20px; }
+.footer__identity address, .footer__col, .footer__news { display: grid; align-content: start; justify-items: start; gap: 12px; font-style: normal; }
+.footer__identity address > span::before {
+  content: ''; display: inline-block; width: 8px; height: 8px;
+  background: #459cff; border-radius: 50%; margin-right: 9px;
+}
+.footer__identity .channels { font-size: inherit; }
+.footer__col h2, .channels__icons span {
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: white;
+}
+.footer__col h2::after {
+  content: ''; display: block; width: 30px; height: 2px; background: #459cff; margin: 12px 0 8px;
+}
+#footer a { text-decoration: none; }
+#footer a:hover { color: #87bfff; }
+#footer .footer__news { gap: 10px; }
+#footer .footer__news label { color: white; font-size: clamp(20px, 1.6vw, 27px); line-height: 1.25; }
+.footer__field { flex-wrap: nowrap; width: 100%; gap: 10px; }
+.footer__field .m-field { flex: 1; min-width: 0; }
+.footer__field button { flex-shrink: 0; }
+#footer .footer__note { font-size: 14px; line-height: 1.5; }
+.footer__legal { border-top: 1px solid #ffffff26; margin-top: 44px; padding-top: 24px; font-size: 14px; }
+.footer__legal small { margin-left: auto; font-size: inherit; }
+.footer__legal button { border-radius: 50%; font-size: 22px; cursor: pointer; }
+@media (max-width: 1100px) {
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+  .footer__identity, .footer__news { grid-column: 1 / -1; }
+  .footer__identity p, .footer__news { max-width: 520px; }
+}
+@media (min-width: 740px) and (max-width: 1100px) {
+  .footer__identity, .footer__news { grid-column: auto; }
+  .footer__news { grid-area: 1 / 2; }
+}
+@media (max-width: 620px) {
+  #footer { font-size: 15px; }
+  .footer__grid { gap: 32px 18px; grid-template-columns: 2fr 3fr; }
+  .footer__legal { gap: 12px; }
+  .footer__legal small { order: 1; width: 100%; }
+  .footer__legal button { margin-left: auto; }
+}
+#team.ab-team { padding-bottom: clamp(64px, 10vh, 130px); }
+#contact button[type="submit"]:disabled { opacity: .7; cursor: wait; }

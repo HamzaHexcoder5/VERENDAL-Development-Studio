@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-const TYPES = ['Software', 'AI/Automation', 'Design', 'Growth', 'IT/Systems', 'Cloud/DevOps', 'Other'];
+import { topics as TYPES } from '../formRules.js';
 
 export default function ProjectTypeSelect({ id, name = 'topic', labelledBy }) {
   const uid = useId().replace(/:/g, '');

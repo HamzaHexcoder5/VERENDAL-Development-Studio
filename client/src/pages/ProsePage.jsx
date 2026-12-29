@@ -1,3 +1,4 @@
+import bundled from '../content.js';
 import usePageMeta from '../usePageMeta.js';
 import { useSiteContent } from '../site-content.jsx';
 import PageHeader from '../components/PageHeader.jsx';
@@ -27,7 +28,8 @@ const META = {
 export default function ProsePage({ page }) {
   const { content } = useSiteContent();
   const entry = META[page];
-  const data = content.site[page];
+  // Keep collection disclosures in sync with the shipped form, even on older databases.
+  const data = page === 'privacy' ? bundled.site.privacy : content.site[page];
 
   usePageMeta(`${data.title} — Verendal`, entry.description);
 

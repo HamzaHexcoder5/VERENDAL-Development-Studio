@@ -9,11 +9,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verendal</title>
-<meta name="description" content="Verendal designs, builds and improves software for businesses in the United States, United Kingdom, Europe, Australia and Canada. Web and mobile products, AI and automation, design, IT systems and cloud — a founder-led team based in Sialkot, Punjab, Pakistan.">
+<meta name="description" content="Verendal designs, builds and improves software for businesses in the United States, United Kingdom, Europe, Australia and Canada. Web and mobile products, AI and automation, design, IT systems and cloud — a founder-led team based in Sialkot, Pakistan.">
 <link rel="canonical" href="https://verendal.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Verendal">
-<meta property="og:description" content="Engineering digital products for ambitious businesses. Web and mobile, AI and automation, design, IT systems and cloud — a founder-led team in Sialkot, working worldwide.">
+<meta property="og:description" content="Engineering digital products for ambitious businesses. Web and mobile, AI and automation, design, IT systems and cloud — a founder-led team in Sialkot, Pakistan, working worldwide.">
 <meta property="og:url" content="https://verendal.com/">
 <meta property="og:site_name" content="Verendal">
 <meta property="og:image" content="https://verendal.com/og-image.png">
@@ -175,10 +175,41 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 #hero .hero__orbit { position: absolute; inset: -9%; display: block; border-radius: var(--radius-2); border: 1px solid color-mix(in srgb, var(--color-2) 16%, transparent); }
 #hero .hero__moon { position: absolute; z-index: 2; left: 0; top: 0; display: grid; place-items: center; width: 10%; height: 10%; border-radius: var(--radius-2); background: var(--color-3); offset-path: circle(50% at 50% 50%); offset-rotate: 0deg; offset-distance: 0%; }
 #hero .hero__moon-mark { display: block; width: 58%; height: auto; }
+/* Reserve the orbit before sizing the wordmark. The loaded typeface uses
+   3.41em for Verendal at the display tracking above. */
 @media (min-width: 900px) and (orientation: landscape) {
-  #hero { --ap: min(36vw, 60svh); }
-  #hero .hero__title { font-size: min(24vw, 43svh); }
-  #hero .hero__period { position: relative; background: transparent; }
+  #hero {
+    --ap: min(36vw, 62svh);
+    --orbit-room: max(0px, calc(var(--ap) * .105 - var(--space-1)));
+    --word-gap: calc(.105 * var(--ap) + 8px);
+    grid-template-rows: auto auto;
+    align-content: center;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #hero .hero__intro {
+    align-content: end;
+    padding-top: clamp(92px, 12svh, 150px);
+    padding-bottom: clamp(20px, 3.5svh, 48px);
+    max-width: min(49vw, 56rem);
+    gap: clamp(16px, 2.8svh, 36px);
+  }
+  #hero .hero__lead { font-size: clamp(20px, min(3vw, 4.4svh), 60px); }
+  #hero .hero__title {
+    position: relative;
+    font-size: calc((100vw - 2 * var(--space-1) - var(--ap) - var(--orbit-room) - var(--word-gap)) / 3.41);
+    padding-bottom: max(4svh, calc(.105 * var(--ap) - .05em));
+  }
+  #hero .hero__period {
+    position: absolute;
+    right: var(--orbit-room);
+    top: 0;
+    width: var(--ap);
+    height: .74em;
+    margin: 0;
+    background: transparent;
+  }
+  #hero .hero__orbit { inset: -5%; }
+  #hero .hero__moon { width: 8%; height: 8%; }
   #hero .hero__stage { left: 0; top: auto; bottom: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -201,11 +232,21 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   #hero .hero__moon { offset-distance: 50%; }
 }
-@media (max-width: 899px) {
-  #hero .hero__stage { top: calc(57% - var(--ap) / 2 + 40px); }
-}
-@media (max-width: 899px) and (max-height: 720px) {
-  #hero { min-height: 720px; }
+/* Stacked layouts reserve a row for the full orbit, including short screens. */
+@media (max-width: 899px), (orientation: portrait) {
+  #hero {
+    --orb-gap: clamp(18px, 3svh, 36px);
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+  #hero .hero__title {
+    position: relative;
+    margin-top: calc(1.3 * var(--ap) + 2 * var(--orb-gap));
+  }
+  #hero .hero__stage {
+    top: auto;
+    bottom: calc(100% + var(--orb-gap) + .15 * var(--ap));
+  }
 }
 }
 </style>
@@ -477,32 +518,6 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 <style data-8b-part="section:footer">
 @layer sections {
 #footer { position: relative; padding: clamp(40px, 6vh, 72px) var(--space-1) 28px; background: var(--color-1); color: var(--color-2); overflow: clip; }
-#footer .footer__bye { position: relative; padding-top: 0; white-space: nowrap; font-size: min(36vw, 40svh); }
-#footer .footer__word { display: inline-block; }
-#footer .footer__period { position: relative; display: inline-block; width: 0.19em; height: 0.19em; margin-left: 0.035em; vertical-align: baseline; }
-#footer .footer__aperture { position: absolute; left: .02em; bottom: .08em; width: .36em; height: .36em; overflow: hidden; border-radius: var(--radius-2); background: var(--color-3); transform-origin: 0 100%; }
-#footer .footer__img { width: 100%; height: 100%; object-fit: cover; }
-#footer .footer__tint { position: absolute; inset: 0; background: var(--color-3); opacity: 0; }
-#footer .footer__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; margin-top: clamp(48px, 9vh, 96px); padding-top: 32px; border-top: 1px solid color-mix(in srgb, var(--color-2) 16%, transparent); }
-#footer .footer__col { display: grid; align-content: start; gap: 6px; }
-#footer .footer__label { margin-bottom: 8px; color: var(--color-5); }
-#footer .footer__news { grid-column: 1 / -1; display: grid; gap: 14px; }
-#footer .footer__field { display: flex; align-items: center; gap: 12px; }
-#footer .footer__field .m-field { flex: 1; }
-#footer .footer__note { color: var(--color-5); }
-#footer .footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 56px; color: var(--color-5); }
-#footer .m-link-2 { justify-self: start; }
-#footer .m-link-2::after { left: 0; right: 0; width: auto; }
-@media (min-width: 900px) {
-  #footer .footer__bye { font-size: min(24vw, 40svh); }
-  #footer .footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr); }
-  #footer .footer__news { grid-column: auto; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  #footer .footer__img { animation: footer-turn 46s linear infinite; }
-  #footer.is-offscreen .footer__img { animation-play-state: paused; }
-  @keyframes footer-turn { to { transform: rotate(360deg); } }
-}
 }
 </style>
 <style data-8b-part="page-shell">
@@ -510,6 +525,7 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 /* navigation additions: the logo lockup and the Services dropdown */
 #navigation .nav__brand { align-items: center; padding: 0 18px; }
 .brand-logo { display: block; height: 30px; width: auto; }
+#navigation .nav__brand .brand-logo { height: 35px; }
 #navigation .nav__parent { position: relative; }
 #navigation .nav__drop { position: absolute; left: 0; top: calc(100% + 4px); display: grid; gap: 2px; min-width: 236px; padding: 10px; border-radius: var(--radius-3); background: var(--color-1); color: var(--color-2); box-shadow: 0 18px 44px color-mix(in srgb, var(--color-1) 40%, transparent); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
 #navigation .nav__parent:hover .nav__drop, #navigation .nav__parent:focus-within .nav__drop { opacity: 1; visibility: visible; }
@@ -867,7 +883,7 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 [data-8b-live] { --ease-power1-inout: linear(0, 0.0013, 0.005, 0.0112, 0.02, 0.0313, 0.045, 0.0612, 0.08, 0.1013, 0.125, 0.1512, 0.18, 0.2112, 0.245, 0.2813, 0.32, 0.3613, 0.405, 0.4512, 0.5, 0.5487, 0.595, 0.6388, 0.68, 0.7188, 0.755, 0.7887, 0.82, 0.8488, 0.875, 0.8988, 0.92, 0.9387, 0.955, 0.9688, 0.98, 0.9888, 0.995, 0.9988, 1); --ease-power3-in: linear(0, 0, 0, 0, 0.0001, 0.0002, 0.0005, 0.0009, 0.0016, 0.0026, 0.0039, 0.0057, 0.0081, 0.0112, 0.015, 0.0198, 0.0256, 0.0326, 0.041, 0.0509, 0.0625, 0.076, 0.0915, 0.1093, 0.1296, 0.1526, 0.1785, 0.2076, 0.2401, 0.2763, 0.3164, 0.3608, 0.4096, 0.4632, 0.522, 0.5862, 0.6561, 0.7321, 0.8145, 0.9037, 1); }
 [data-8b-live] #hero { view-timeline: --hero-t1 block; view-timeline-inset: 0; }
 [data-8b-live] #hero .hero__aperture, [data-8b-live] #hero .hero__word, [data-8b-live] #hero .hero__tint { animation-timeline: --hero-t1; animation-fill-mode: both; }
-[data-8b-live] #hero .hero__aperture { animation-name: hero-aperture-move, hero-aperture-shrink; animation-range: cover calc(100% - 100vh) cover calc(100% - 30vh); animation-timing-function: var(--ease-power1-inout), var(--ease-power3-in); transform: none; }
+[data-8b-live] #hero .hero__aperture { animation-name: hero-aperture-move, hero-aperture-shrink; animation-range: cover calc(100% - 100vh) cover calc(100% - 30vh); animation-timing-function: var(--ease-power1-inout), ease-out; transform: none; }
 [data-8b-live] #hero .hero__orbit { animation-name: hero-orbit-fade; animation-duration: auto; animation-timeline: --hero-t1; animation-range: cover calc(100% - 100vh) cover calc(100% - 79vh); animation-fill-mode: both; }
 [data-8b-live] #hero .hero__intro { animation-name: hero-lift, hero-intro-exit; animation-duration: 0.9s, auto; animation-delay: 0.12s, 0s; animation-timing-function: cubic-bezier(.16, .84, .24, 1), cubic-bezier(0.3333, 0, 0.6667, 0.3333); animation-timeline: auto, --hero-t1; animation-range: normal, cover calc(100% - 100vh) cover calc(100% - 30vh); animation-fill-mode: backwards, both; }
 [data-8b-live] #hero .hero__tint { animation-name: hero-tint-flood; animation-range: cover calc(100% - 72vh) cover calc(100% - 30vh); animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0); }
@@ -1075,18 +1091,7 @@ textarea.m-field { min-height: 112px; resize: vertical; }
 @keyframes contact-span-m-dot-translate { 0% { translate: 0px -400%; } 99.998% { translate: 0px -0.48%; } 100% { translate: 0px 0px; } }
 }
 </style>
-<style data-8b-part="scene:footer">
-@layer scenes {
-[data-8b-live] { --ease-power2-inout: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1); }
-[data-8b-live] #footer .m-text-2 { view-timeline: --footer-t1 block; view-timeline-inset: 0; }
-[data-8b-live] #footer .footer__aperture { animation-name: footer-aperture-swell; animation-timeline: --footer-t1; animation-range: cover calc(100% - 100vh) cover calc(100% - 55vh); animation-timing-function: var(--ease-power2-inout); animation-fill-mode: both; transform: none; }
-[data-8b-live] #footer .footer__word { animation-name: footer-word-rise; animation-timeline: --footer-t1; animation-range: cover calc(100% - 100vh) cover calc(100% - 64vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
-[data-8b-live] #footer .footer__tint { animation-name: footer-tint-clear; animation-timeline: --footer-t1; animation-range: cover calc(100% - 79.75vh) cover calc(100% - 57.25vh); animation-timing-function: linear; animation-fill-mode: both; }
-@keyframes footer-aperture-swell { 0% { scale: var(--footer-dot, 1); } 100% { scale: 1; } }
-@keyframes footer-word-rise { 0% { translate: 0px 30%; } 100% { translate: 0px 0px; } }
-@keyframes footer-tint-clear { 0% { opacity: 1; } 100% { opacity: 0; } }
-}
-</style>
+
 <style data-8b-part="page:reveal">
 @layer sections {
 .page-reveal { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: #000000; color: var(--color-2); will-change: clip-path; }

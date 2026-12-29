@@ -1,3 +1,4 @@
+import ExternalLink from '../components/ExternalLink.jsx';
 /* about: the company page, rebuilt from scratch — a dark opening that states
    who Verendal is with a short copy column beside the world map, then three
    numbered bands: the purpose beside a photo collage, the founder-led
@@ -265,6 +266,15 @@ export default function About() {
         <div className="ab-team__rail" data-8b-motion="rise" data-8b-enter="85%">
           <TeamLanyardRail items={TEAM} />
         </div>
+      </section>
+
+      <section className="ab-profile" aria-labelledby="founder-name">
+        <div>
+          <p className="ab-label">Founder &amp; CEO</p>
+          <h2 id="founder-name">Ali Hassan</h2>
+        </div>
+        <p>Ali scopes each project with the client and reviews the final build with the team. As a Level 2 seller on Fiverr, he has delivered 50+ projects and earned a 5.0 client rating.</p>
+        <ExternalLink href="https://www.fiverr.com/hassanali1206">View Fiverr profile <span aria-hidden="true">&#8599;</span></ExternalLink>
       </section>
 
       {/* the closing band, styled like the case-studies poster close: the

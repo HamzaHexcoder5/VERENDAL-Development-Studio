@@ -1,8 +1,6 @@
 import { Router } from 'express';
 import { query } from '../db/pool.js';
 
-// What the two forms send. The browser shows the template's own status text, so
-// these endpoints only validate, store and report; they never change the copy.
 const router = Router();
 
 const handle = (fn) => (req, res, next) => Promise.resolve(fn(req, res)).catch(next);
@@ -21,23 +19,63 @@ const requireAdmin = (req, res, next) => {
 };
 
 router.post('/contact', handle(async (req, res) => {
-  const body = req.body ?? {};
-  const name = text(body.name);
-  const email = text(body.email);
-  const message = text(body.message);
-  if (!name || !EMAIL.test(email) || !message) {
-    return res.status(400).json({ ok: false, error: 'name, a valid email and a message are required' });
+  // Use the same SMTP handler in local Express and the Vercel function.
+  if (process.env.CONTACT_BACKEND !== 'postgres-resend') {
+    const { default: contact } = await import('../../../client/server/contact.js');
+    return contact(req, res);
   }
-  const { rows } = await query(
-    `INSERT INTO contacts (name, email, company, topic, budget, message)
-     VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, created_at`,
-    [name, email, text(body.company) || null, text(body.topic) || null, text(body.budget) || null, message],
-  );
-  res.status(201).json({ ok: true, contact: rows[0] });
+  const body = req.body ?? {};
+  const fields = ['name', 'email', 'company', 'topic', 'budget', 'message', 'phone'];
+  const values = fields.map(key => text(body[key]) || null);
+  const [name, email, , topic, , message, phone] = values;
+  const key = text(body.requestId);
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(key) ||
+      !name || !email || !EMAIL.test(email) || !topic || !message || message.length < 20 ||
+      body.consent !== 'yes' || values.some((v, i) => v?.length > (i === 5 ? 5000 : 254)) ||
+      (phone && (!/^\+?[0-9 ().-]{7,32}$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))))) {
+    return res.status(400).json({ ok: false, error: 'Check your contact details and consent.' });
+  }
+
+  // Persist before notifying. A retry must refer to exactly the same enquiry.
+  await query(`INSERT INTO contacts (name,email,company,topic,budget,message,phone,request_id,consent_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,now()) ON CONFLICT (request_id) DO NOTHING`, [...values, key]);
+  const { rows: [row] } = await query(`SELECT *, now() < created_at + interval '23 hours' AS retryable
+    FROM contacts WHERE request_id = $1`, [key]);
+  if (!row || fields.some((field, i) => values[i] !== row[field])) {
+    return res.status(409).json({ ok: false });
+  }
+  if (!row.notification_id) {
+    const { RESEND_API_KEY, INQUIRY_FROM, INQUIRY_TO } = process.env;
+    if (!row.retryable || !RESEND_API_KEY || !INQUIRY_FROM || !INQUIRY_TO) {
+      return res.status(503).json({ ok: false });
+    }
+    // Provider idempotency also covers a crash between acceptance and UPDATE.
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        signal: AbortSignal.timeout(8000),
+        headers: {
+          Authorization: 'Bearer ' + RESEND_API_KEY,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': 'inquiry/' + key,
+        },
+        body: JSON.stringify({
+          from: INQUIRY_FROM, to: [INQUIRY_TO], subject: 'Verendal website enquiry',
+          text: fields.map((field, i) => field + ': ' + (values[i] || '-')).join('\n'),
+        }),
+      });
+      const id = response.ok && (await response.json()).id;
+      if (typeof id !== 'string' || !id) throw new Error('Notification unavailable');
+      await query('UPDATE contacts SET notification_id = $1 WHERE request_id = $2', [id, key]);
+    } catch {
+      return res.status(503).json({ ok: false });
+    }
+  }
+  res.json({ ok: true, notified: true, requestId: key });
 }));
 
 router.get('/contacts', requireAdmin, handle(async (req, res) => {
-  const { rows } = await query('SELECT id, name, email, company, topic, budget, message, created_at FROM contacts ORDER BY created_at DESC');
+  const { rows } = await query('SELECT id, name, email, phone, company, topic, budget, message, created_at FROM contacts ORDER BY created_at DESC');
   res.json(rows);
 }));
 

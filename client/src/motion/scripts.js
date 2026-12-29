@@ -5,18 +5,6 @@
 // kit.renumber/rescanMotion/rescanSplit for route changes, and rehonse().
 // The original behaviour of every animation is unchanged.
 
-// Only addition to the two form handlers: persist what was typed. The status text,
-// validation and reset behave exactly as they did in the static template.
-const postForm = async (url, form) => {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.fromEntries(new FormData(form))),
-  });
-  if (!response.ok) throw new Error(`submission failed with status ${response.status}`);
-  return response;
-};
-
 export function sectionNavigation() {
 (() => {
   const nav = document.getElementById('navigation');
@@ -50,61 +38,6 @@ export function sectionHero() {
 })();
 }
 
-export function sectionContact() {
-(() => {
-  const form = document.querySelector('#contact .contact__form');
-  if (!form) return;
-  const status = form.querySelector('.contact__status');
-  if (!status) return;
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const ok = form.checkValidity();
-    if (!ok) {
-      status.textContent = status.dataset.error;
-      const invalid = form.querySelector(':invalid');
-      (invalid?.closest('.budget')?.querySelector('.budget__trigger') ?? invalid)?.focus();
-      return;
-    }
-    const button = form.querySelector('button[type="submit"]');
-    if (button) button.disabled = true;
-    try {
-      await postForm('/api/contact', form);
-      status.textContent = status.dataset.success;
-      form.reset();
-    } catch (error) {
-      console.error('[api] could not save the submission', error);
-      status.textContent = status.dataset.failure;
-    } finally {
-      if (button) button.disabled = false;
-    }
-  });
-})();
-}
-
-export function sectionFooter() {
-(() => {
-  const footer = document.getElementById('footer');
-  if (!footer) return;
-  const form = footer.querySelector('.footer__news');
-  if (!form) return;
-  const note = form.querySelector('.footer__note');
-  if (!note) return;
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const ok = form.checkValidity();
-    if (!ok) { note.textContent = note.dataset.error; return; }
-    try {
-      await postForm('/api/newsletter', form);
-      note.textContent = note.dataset.success;
-      form.reset();
-    } catch (error) {
-      console.error('[api] could not save the subscription', error);
-      note.textContent = note.dataset.failure;
-    }
-  });
-  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => footer.classList.toggle('is-offscreen', !entry.isIntersecting)).observe(footer);
-})();
-}
 
 export function initMotionKit() {
 (() => {
@@ -148,6 +81,8 @@ number();
 measures.add(number);
 window.motionKit.renumber = number;
 requestAnimationFrame(realign);
+addEventListener('resize', remeasure);
+addEventListener('pageshow', remeasure);
 new ResizeObserver(remeasure).observe(document.body);
 document.fonts?.ready.then(remeasure);
 addEventListener('load', remeasure);
@@ -340,11 +275,13 @@ motionKit.scene('hero', () => {
   const aperture = hero.querySelector('.hero__aperture');
   const sections = () => [...document.querySelectorAll('[data-8b-section]')].filter(section => section.getAttribute('data-8b-section') !== 'navigation');
   motionKit.measure(() => {
+    if (!hero.isConnected) return;
     const order = sections();
     const next = order[order.indexOf(hero) + 1];
     const target = next && next.id === 'statement' ? next.querySelector('.statement__dot') : null;
     if (!target) { motionKit.set(hero, { '--hero-dx': '0px', '--hero-dy': '0px', '--hero-s': '1' }); return; }
     const from = motionKit.box(aperture), to = motionKit.box(target);
+    if (!from.w || !to.w) return;
     motionKit.set(hero, {
       '--hero-dx': `${(to.x + to.w / 2 - from.x - from.w / 2).toFixed(2)}px`,
       '--hero-dy': `${(to.y + to.h / 2 - from.y - from.h / 2).toFixed(2)}px`,
@@ -434,29 +371,18 @@ motionKit.scene('studio', () => {
 });
 }
 
-export function sceneFooter() {
-motionKit.scene('footer', () => {
-  const footer = document.getElementById('footer');
-  if (!footer) return;
-  const aperture = footer.querySelector('.footer__aperture');
-  const period = footer.querySelector('.footer__period');
-  motionKit.measure(() => motionKit.set(footer, { '--footer-dot': (period.offsetWidth / aperture.offsetWidth).toFixed(4) }));
-});
-}
 
 // Original order: section scripts, then the motion kit, then the scene scripts
 // (the scene scripts call motionKit.scene(), so the kit must exist first).
 export function initMotion() {
   sectionNavigation();
   sectionHero();
-  sectionContact();
-  sectionFooter();
+
   initMotionKit();
   sceneHero();
   sceneWork();
   sceneAgain();
   sceneStudio();
-  sceneFooter();
 }
 
 // Multi-page: called by <Layout> after a client-side route change. The kit's
@@ -474,7 +400,7 @@ export function rehonse() {
   window.motionKit?.wheel?.reset?.();
   window.motionKit?.renumber?.();
   sectionHero();
-  sectionContact();
+
   sceneHero();
   sceneWork();
   sceneAgain();

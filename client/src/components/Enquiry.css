@@ -1,0 +1,45 @@
+.enquiry-head {
+  padding: clamp(110px, 15vh, 160px) var(--space-1) clamp(48px, 7vw, 110px);
+  background: radial-gradient(ellipse at 88% 114%, #073e84 0%, transparent 58%), var(--color-1);
+  color: white;
+}
+.enquiry-head .pg-crumb { gap: 14px; color: #a3b9d1; }
+.enquiry-head [aria-current], .enquiry-head a:hover { color: white; }
+.enquiry-head__grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: end;
+  gap: 5vw;
+  margin-top: clamp(26px, 4vw, 64px);
+}
+.enquiry-head h1 { font-size: min(8.2vw, 164px); letter-spacing: -.022em; line-height: .96; }
+.enquiry-head h1 span { color: #348eff; }
+.enquiry-head__copy { max-width: 43ch; font-size: clamp(17px, 1.5vw, 25px); line-height: 1.5; color: #d4e3f6; }
+.enquiry-head__copy a { display: inline-flex; align-items: center; gap: 14px; color: white; font-size: 17px; font-weight: 650; text-decoration: none; margin-top: 20px; }
+.enquiry-head__copy a span { display: grid; place-items: center; background: #0866dc; width: 40px; height: 40px; border-radius: 50%; font-size: 22px; }
+.enquiry-head__copy a:hover span { background: #004ba8; }
+.enquiry-head a:focus-visible { outline: 2px solid white; outline-offset: 5px; }
+#project-enquiry { scroll-margin-top: 100px; }
+@media (max-width: 850px) {
+  .enquiry-head__grid { grid-template-columns: 1fr; gap: 26px; }
+  .enquiry-head h1 { font-size: 14vw; }
+}
+.enquiry-toast {
+  position: fixed; z-index: 12000; right: clamp(16px, 3vw, 40px); bottom: calc(20px + env(safe-area-inset-bottom));
+  width: min(420px, calc(100vw - 32px)); display: grid; grid-template-columns: 36px 1fr 36px;
+  gap: 12px; align-items: start; padding: 18px 14px 18px 18px; border-radius: 18px;
+  color: #061933; background: white; border: 1px solid #dce5f3; box-shadow: 0 14px 60px #000d1d40;
+  font: 400 15px/1.45 var(--font-1); overflow-wrap: anywhere;
+}
+.enquiry-toast strong { display: block; font-size: 17px; margin-bottom: 3px; }
+.enquiry-toast a { color: #075bac; text-decoration: underline; }
+.enquiry-toast button, .enquiry-toast__icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; }
+.enquiry-toast__icon { background: #fff1dd; color: #8b4400; font-weight: bold; }
+.enquiry-toast[data-kind="success"] .enquiry-toast__icon { background: #dcfaed; color: #06794c; }
+.enquiry-toast button { color: #314860; background: #eff4fb; cursor: pointer; border: 0; }
+.enquiry-toast button:hover { background: #dfeafa; }
+.enquiry-toast button:focus-visible { outline: 2px solid #0866dc; }
+@media (prefers-reduced-motion: no-preference) {
+  .enquiry-toast { animation: notify-in .22s ease-out; }
+  @keyframes notify-in { from { opacity: 0; transform: translateY(10px); } }
+}

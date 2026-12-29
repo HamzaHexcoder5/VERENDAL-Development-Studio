@@ -5,26 +5,22 @@ PostgreSQL, Express, React (Vite) and Node. The original visual system, layout,
 typography and scroll-motion kit are preserved; the brand palette, content,
 information architecture and routing follow the VERENDAL brand kit.
 
-## Requirements
-
-- Node.js 18+
-- PostgreSQL 14+ running locally (default port 5432)
-
 ## Quick start
 
-```bash
-npm run setup          # installs all deps, creates + seeds the database
-npm run dev            # API on http://127.0.0.1:5000, Vite on http://127.0.0.1:5173
-```
+Use Node 24 and npm. From the project root, run:
 
-Open **http://127.0.0.1:5173**.
+    npm ci --prefix client
+    npm run build
+    npm run preview --prefix client
 
-### Production build
+The client uses bundled content and works without a database. Open the local URL
+printed by Vite. Set VITE_INSTAGRAM_URL to the approved HTTPS Instagram profile
+before building to show its icon. External links use a new tab at widths of
+900px and above and stay in the current tab on smaller screens.
 
-```bash
-npm run build          # builds the React app into client/dist
-npm start              # Express serves the API + the built app on port 5000
-```
+For the optional Express API install dependencies with npm ci and npm ci --prefix server.
+Provide server/.env locally. Never commit credentials or run setup or seed on
+an existing database. Use only an isolated, disposable database for seeding.
 
 ### Database
 
@@ -47,10 +43,36 @@ rewrite so every React Router path resolves to `index.html`.
 - Framework preset: Vite
 - Build command: `npm run build` · Output directory: `dist`
 
-The contact and newsletter forms POST to `/api/contact` and `/api/newsletter`.
-Those endpoints live in the Express/PostgreSQL API (`server/`) and are not part
-of the static deploy; point them at a hosted API (and a hosted Postgres) to
-enable live form submissions.
+## Project enquiries
+
+The contact form posts JSON to /api/contact. Both the Vercel function and the
+default Express route use client/server/contact.js and Nodemailer. The team
+receives enquiries at hello@verendal.com and ali@verendal.com. Reply-To is
+the visitor's validated work email. The newsletter still opens an email draft.
+
+For a local end-to-end check, install dependencies from the root with npm ci,
+npm ci --prefix client and npm ci --prefix server. Configure server/.env from
+server/.env.example. Start with npm run dev. Vite proxies /api to Express.
+The Vite preview command alone serves only the interface.
+
+For Vercel use client as the project root. Set the following server-only
+environment variables in the target environment and redeploy.
+
+- SMTP_HOST from the mailbox provider
+- SMTP_PORT 465 for implicit TLS or 587 for mandatory STARTTLS
+- SMTP_USER for the authenticated mailbox
+- SMTP_PASS for the mailbox app password
+- SMTP_FROM for an authorized sender address, defaulting to SMTP_USER
+
+Never use a VITE_ prefix for SMTP credentials or include them in source.
+Verify both inboxes after configuration. Confirmation means that SMTP
+accepted both recipients. Check spam and bounce reports separately.
+Duplicate protection and burst limits are per running process. A restart,
+a different instance or an ambiguous network failure can cause a duplicate.
+Use provider or edge limits for public traffic. The default mail path does
+not store submissions in PostgreSQL. CONTACT_BACKEND=postgres-resend is
+the legacy Express database integration and requires its own configuration.
+
 
 ## Routes
 
@@ -66,7 +88,6 @@ enable live form submissions.
 | `/services/cloud-devops` | Cloud and DevOps |
 | `/industries` | Industries and problem contexts |
 | `/case-studies` | Selected work and capability concepts |
-| `/process` | Engagement and delivery process |
 | `/technology` | Technology and engineering approach |
 | `/about` | Company and founder |
 | `/insights` | Insights and articles |
@@ -141,7 +162,7 @@ rotation and scroll behaviour stay consistent with the rest of the site.
 five capability concepts, industries, technology layers, process stages,
 expectations, journal entries, FAQs and the interior page copy. React renders it
 directly; the API serves the same collections from PostgreSQL. Editing content
-requires updating `content.js` and running `npm run db:seed`.
+requires updating `content.js` and rebuilding the client.
 
 Work entries are labelled **Capability concept** and no client names, metrics,
 testimonials, team sizes, response times or certifications are invented. Real
@@ -158,10 +179,7 @@ client work can be added only with the owner's permission and confirmed facts.
 | POST | `/api/newsletter` | newsletter subscription |
 | GET | `/api/contacts`, `/api/subscribers` | stored submissions; requires `Authorization: Bearer $ADMIN_TOKEN` |
 
-Contact and newsletter submissions are validated server-side and stored in
-PostgreSQL. **No SMTP transport is configured in this repository**, so no email
-notification is sent yet; connect the owner-approved mail service and add its
-credentials to `server/.env` before claiming inbox delivery.
+See Project enquiries above for the active delivery path.
 
 ## Motion and accessibility
 
@@ -184,6 +202,6 @@ The final build was checked with:
 - all routes navigated client-side with zero console errors
 - mobile geometry at 390 × 844 with no horizontal overflow
 - direct 404 and invalid service slug rendering
-- contact form validation, successful submission and database persistence
+- contact validation and SMTP acceptance, including partial recipient failure
 - mobile menu open, Escape close and focus handling
 - reduced-motion rendering

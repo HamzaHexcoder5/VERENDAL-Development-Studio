@@ -674,7 +674,7 @@ export const CONTENT = {
       blocks: [
         {
           h: "What we collect",
-          p: "When you send the contact form we receive your name, work email, company, project type, budget or timing if you provide it, your project context, and your consent record. The newsletter form collects only your email address. We do not collect unnecessary personal data and we do not build file uploads."
+          p: "When you send the contact form we receive your name, work email, project type, optional company, phone number and budget, your project context, and your consent record. The newsletter form collects only your email address. We do not collect unnecessary personal data and we do not build file uploads."
         },
         {
           h: "Why we use it",
@@ -682,7 +682,7 @@ export const CONTENT = {
         },
         {
           h: "Who can see it",
-          p: "Submissions are stored in our database and delivered to hello@verendal.com, which only the people handling enquiries can access. Our hosting and database providers process data under their own agreements."
+          p: "The contact form sends your enquiry to our team by email. Newsletter requests use your email app and reach us when you send the draft. We keep these messages in our business inbox. Our hosting and email providers process the information needed to deliver them."
         },
         {
           h: "Retention",

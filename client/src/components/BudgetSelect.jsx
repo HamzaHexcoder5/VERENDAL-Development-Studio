@@ -1,13 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-const OPTIONS = [
-  { value: '', label: 'Prefer not to say' },
-  { value: '$100 – $500', label: '$100 – $500' },
-  { value: '$500 – $1,000', label: '$500 – $1,000' },
-  { value: '$1,000 – $2,500', label: '$1,000 – $2,500' },
-  { value: '$2,500 – $5,000', label: '$2,500 – $5,000' },
-  { value: 'Not sure yet', label: 'Not sure yet' },
-];
+import { budgets } from '../formRules.js';
+const OPTIONS = budgets.map(value => ({ value, label: value || 'Prefer not to say' }));
 
 export default function BudgetSelect({ id, name = 'budget', labelledBy }) {
   const uid = useId().replace(/:/g, '');

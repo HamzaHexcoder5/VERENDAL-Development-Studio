@@ -13,7 +13,7 @@ export default function Navigation() {
 
   return (
     <header id="navigation" className="nav" data-8b-section="navigation">
-      <Link className="nav__brand" to="/" aria-label="Verendal — home"><Logo variant="dark" height={30} /></Link>
+      <Link className="nav__brand" to="/" aria-label="Verendal — home"><Logo variant="dark" height={35} /></Link>
       <nav className="nav__links" aria-label="Main">
         <ul data-8b-items=":scope > li">
           <li><NavLink className="m-link-2" to="/" end>Home</NavLink></li>

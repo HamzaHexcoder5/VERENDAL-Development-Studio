@@ -1,0 +1,5 @@
+ALTER TABLE contacts ADD COLUMN IF NOT EXISTS phone TEXT,
+  ADD COLUMN IF NOT EXISTS request_id UUID,
+  ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS notification_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS contacts_request_idx ON contacts(request_id);
